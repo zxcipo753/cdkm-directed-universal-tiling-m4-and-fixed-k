@@ -1,0 +1,16 @@
+{
+  "title": "Universal Tournament Tilings in Directed Graphs",
+  "version": "1.0.0",
+  "publication_date": "2026-12-12",
+  "creators": [
+    {"name": "Wu, Peiwei", "orcid": "0009-0008-3096-1669"},
+    {"name": "Peng, Qian", "orcid": "0009-0009-2486-2485"}
+  ],
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "access_right": "open",
+  "license": "MIT",
+  "language": "eng",
+  "keywords": ["tournaments", "digraph tilings", "equitable coloring", "linear forests"],
+  "description": "<p>Let G be a loopless digraph on km vertices with minimum total degree at least 2km − 2k − 1, with opposite arcs allowed and m ≠ 3. A universal tiling partitions the vertices into k sets of size m, each containing every tournament of order m. For m = 4 or k ≤ 2 we prove that one partition works for all orientations of the single arcs. The polynomial-time construction for m = 4 also gives an equitable partition into k induced simple linear forests for every loopless multigraph of order at most 4k, maximum degree at most 2k − 1 and multiplicity at most two.</p><p>For k ≥ 3, let d = 2k and A = 2d<sup>45</sup>. We prove the existence of a universal tiling for m ≥ 12A + (2A)<sup>3⌈log₂ A⌉</sup>. After deletion of all double k-cliques and single 2k-cliques from the multigraph of missing arcs, a remainder of order zero or at least d<sup>46</sup> guarantees a partition independent of all single-arc directions. Every counterexample contains an induced counterexample with the same k and part size m′ satisfying 5 ≤ m′ &lt; 26(2k)<sup>45</sup>.</p>"
+}

@@ -1,0 +1,1642 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[textwidth=6.36in,textheight=8.94in,headheight=15pt,headsep=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype,booktabs,array,enumitem,fancyhdr,xcolor}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\definecolor{navy}{RGB}{25,54,82}
+\definecolor{teal}{RGB}{12,91,84}
+\usepackage[colorlinks,linkcolor=navy,citecolor=teal,urlcolor=navy,bookmarksnumbered]{hyperref}
+\hypersetup{
+ pdftitle={Universal Tournament Tilings in Directed Graphs},
+ pdfauthor={Peiwei Wu and Qian Peng},
+ pdfsubject={Degree conditions for universal tilings and equitable partitions},
+ pdfkeywords={tournaments, digraph tilings, equitable coloring, linear forests, 05C20, 05C35, 05C15}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\setlist{leftmargin=*,itemsep=.32em,parsep=0pt,topsep=.45em}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\scshape Peiwei Wu and Qian Peng}
+\fancyhead[R]{\footnotesize\scshape Universal tournament tilings in directed graphs}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\raggedbottom
+\emergencystretch=1.4em
+\clubpenalty=10000
+\widowpenalty=10000
+\allowdisplaybreaks[1]
+
+\title{\bfseries Universal Tournament Tilings in Directed Graphs}
+\author{Peiwei Wu \and Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.}}
+\date{December 12, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+A universal tournament tiling partitions a digraph into equal parts, each
+containing every tournament of its order. Let $G$ have $km$ vertices and
+minimum total degree at least $2km-2k-1$, where $m\ne3$.
+We prove that $G$ has such a tiling into $k$ parts if $m=4$, if $k\le2$,
+or if $m\ge F(k)$ for an explicit $F(k)=2^{O((\log k)^2)}$.
+For $m=4$ and for $k\le2$ one partition works for every orientation of
+the single arcs. The polynomial-time construction for $m=4$ gives an equitable
+partition into $k$ induced simple linear forests for every loopless
+multigraph of order at most $4k$, maximum degree at most $2k-1$ and
+multiplicity at most two. For fixed $k$ we separate two types of cliques
+in the complement of $G$ and grow small trees on the remaining vertices.
+Every counterexample contains an induced counterexample with the same
+$k$ and part size less than $26(2k)^{45}$.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Can we partition a digraph into $k$ sets of size $m$ before specifying
+which tournament to embed in each set? Even a factor theorem for each
+tournament separately allows the partition to depend on the tournament.
+
+All digraphs here are finite and loopless, with at most one arc per ordered
+pair. Opposite arcs may coexist. A digraph on $m$ vertices is
+\emph{universal} if it contains every tournament of order $m$ as a spanning
+subdigraph. A \emph{universal tiling} is a partition into $k$ sets of
+size $m$ inducing universal digraphs. A partition is \emph{robust}
+if it works for all orientations of the single arcs. The embeddings
+may depend on the directions.
+
+For positive integers $k,m$ we consider the hypothesis
+\begin{equation}\label{eq:degree}
+ |G|=km,\qquad
+ \delta(G):=\min_{v\in V(G)}\bigl(d_G^+(v)+d_G^-(v)\bigr)
+       \ge 2km-2k-1.
+\end{equation}
+The Hajnal--Szemer\'edi theorem~\cite{HS} gives a $K_m$-factor in a graph
+on $km$ vertices of minimum degree at least $km-k$. This is precisely
+the case of \eqref{eq:degree} in which every adjacent pair carries both
+arcs. Czygrinow, DeBiasio, Kierstead and Molla~\cite{CDKM} proved that
+\eqref{eq:degree} always forces a factor of transitive tournaments.
+They conjectured that for $m\ge4$ it forces a robust universal tiling
+\cite[Conjecture~18 in the preprint]{CDKM}. Kierstead, Kostochka and
+Xiang~\cite[Section~2.5, Conjecture~2 in the preprint]{KKX} state the
+digraph version, asking for a universal tiling of the given $G$ for $m\ne3$.
+
+Czygrinow, DeBiasio, Molla and Treglown~\cite[Theorems~1.4 and~1.8]{CDMT}
+proved both conclusions for every fixed $m\ge4$ and all sufficiently
+large $k$. Our first result treats the smallest of these tile sizes
+for every $k$.
+
+\begin{theorem}\label{thm:four}
+Every digraph on $4k$ vertices with minimum total degree at least $6k-1$
+has a robust universal tiling into $k$ parts of size four. Such a partition
+can be found deterministically in $O((4k)^6)$ elementary operations.
+\end{theorem}
+
+\begin{theorem}\label{thm:two}
+For every positive integer $m\ne3$, every digraph on $2m$ vertices with
+minimum total degree at least $4m-5$ has a robust universal tiling into
+two parts of size $m$.
+\end{theorem}
+
+For the next two results set
+\begin{equation}\label{eq:F}
+ d=2k,\qquad A=2d^{45},\qquad
+ F(k)=12A+(2A)^{3\ceil{\log_2 A}}=2^{O((\log k)^2)}.
+\end{equation}
+
+\begin{theorem}\label{thm:fixed}
+If $k\ge3$ and $m\ge F(k)$, then every digraph satisfying
+\eqref{eq:degree} has a universal tiling into $k$ parts of size $m$.
+\end{theorem}
+
+Thus each fixed number of parts admits only finitely many exceptional
+tile sizes. In combination with the theorem of Czygrinow et al.~\cite{CDMT},
+this forces \emph{both} $k\to\infty$ and $m\to\infty$ along any infinite
+sequence of distinct counterexample pairs with $m\ne3$. Indeed, a bounded
+subsequence in either coordinate would repeat a fixed value infinitely
+often. The elementary cases $k=1$ and $m\le2$ are included in
+Section~\ref{sec:criterion}.
+
+To state the structural result, form the \emph{missing-arc multigraph}
+$D$ by forgetting the directions of the arcs in the complement of $G$.
+Thus the multiplicity $w(x,y)$ is the number of missing arcs on $xy$.
+A multigraph is \emph{standard} if it is loopless and its multiplicities
+are at most two. Degrees count multiplicities, so $D$ is standard and
+\begin{equation}\label{eq:complement}
+ \Delta(D)=2(km-1)-\delta(G)\le 2k-1.
+\end{equation}
+A \emph{double} or \emph{single} clique has multiplicity two or one,
+respectively, on every pair. We call a digraph satisfying
+\eqref{eq:degree} with $m\ne3$ and no universal tiling a
+\emph{counterexample}.
+
+\begin{theorem}\label{thm:reduction}
+Let $k\ge3$, $m\ge4$ and suppose that \eqref{eq:degree} holds. Delete
+from $D$ all double $k$-cliques and all single $2k$-cliques. These sets
+are pairwise disjoint. Write $R$ for the remaining vertex set and
+$N=|R|=kr$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $N=0$ or $N\ge d^{46}$, then $G$ has a robust universal tiling.
+\item If $r>0$ and $m\ge13r$, then $G$ has a universal tiling whenever
+$r=3$ or $G[R]$ has a universal tiling into $k$ parts.
+\item Every counterexample $G$ contains an induced counterexample
+on $km'$ vertices with the same $k$ and
+\[
+                      5\le m'<26(2k)^{45}.
+\]
+\end{enumerate}
+\end{theorem}
+
+The polynomial bound in Theorem~\ref{thm:reduction} concerns a smallest
+counterexample at a given $k$. The quasipolynomial bound in
+Theorem~\ref{thm:fixed} applies to every counterexample. The difference
+comes from the cost of embedding a class on $R$ when no tiling of
+$G[R]$ is known.
+
+\subsection{The role of the missing pairs}
+
+A double edge of $D$ forbids its ends to share a tile. A single edge
+allows them to do so at the cost of prescribing one direction. If we
+color only the double edges properly, a color class may still contain
+an entire tournament of prescribed arcs. Conversely, requiring all
+edges of $D$ to cross between classes would demand a proper $k$-coloring
+of a support graph of maximum degree as high as $2k-1$. Even a single
+clique of order $2k$ can occur.
+
+For four vertices the exact robust condition is particularly simple.
+The missing edges must form a subgraph of a path. A \emph{linear forest}
+is a disjoint union of paths, with isolated vertices allowed. Recall
+that a partition is \emph{equitable} if its class sizes differ by at
+most one.
+
+\begin{corollary}\label{cor:linear}
+Every standard multigraph on $n\le4k$ vertices with maximum degree at
+most $2k-1$ has an equitable partition into $k$ induced simple linear
+forests. Empty classes are allowed. The partition can be found in time
+polynomial in $k$.
+\end{corollary}
+
+In particular the equitable forest conjecture for standard
+multigraphs~\cite[Conjecture~11 in the preprint]{CDKM} holds for $n\le4k$.
+Zhang and Niu~\cite{ZN} proved the corollary for simple graphs in
+this range. Niu and Zhang~\cite{NZ} obtained equitable
+partitions into induced forests for simple graphs without the order
+restriction. Even a forest may fail the four-vertex embedding condition,
+as an outward oriented claw shows. In Section~\ref{sec:four} we adapt
+DeBiasio's cut potential~\cite[Lemma~2.1]{DB}. A transfer of four
+vertices resolves a tie in the potential. A swap then bounds the
+multiplicities between vertices that must leave opposite sides of
+the cut.
+
+The tiling for $k=2$ in Theorem~\ref{thm:two} already follows from
+Mattiolo and Mazzuoccolo~\cite{MM}. Their bisection theorem applies to
+subcubic multigraphs, allowing parallel edges, and gives two induced
+forests with components of order at most three.
+Our self-contained proof of Lemma~\ref{lem:flip} adapts the flips of
+Hao, Luo and M\'a\v{c}ajov\'a~\cite{HLM} to give the sharper bound
+of at most one three-vertex path on each side.
+
+For larger $k$, deleting the cliques of Theorem~\ref{thm:reduction}
+leaves many vertices that can change color locally. We exploit this
+freedom to grow forests and correct the class sizes. If few vertices
+remain, the deleted cliques supply space in the target tournament.
+We use the directions in $G$ to find an equitable coloring in which
+each vertex has at most two arcs to earlier vertices of its color,
+both pointing the same way at that vertex.
+
+\section{Compulsory directions and small orders}\label{sec:criterion}
+
+For a multigraph clique, Czygrinow et al.~\cite[\S3, immediately
+before Theorem~14 in the preprint]{CDKM} characterize universality
+by embedding every orientation of the light edges (pairs carrying one
+arc) in every target tournament. Lemma~\ref{lem:criterion} formulates
+this equivalence for a fixed orientation and a fixed target, allowing
+pairs carrying no arc.
+
+For a set $S\subseteq V(G)$ write $P(S)$ for the digraph on $S$ in which,
+for distinct $x,y$, the arc $xy$ occurs precisely when $yx$ is absent
+from $G$. Its underlying
+multigraph is $D[S]$. In particular, if both arcs are missing on some
+pair, $P(S)$ contains a digon.
+
+\begin{lemma}\label{lem:criterion}
+For a tournament $T$ of order $|S|$ we have
+\[
+             T\subseteq G[S]\quad\Longleftrightarrow\quad P(S)\subseteq T,
+\]
+where containment allows relabeling. Consequently $S$ is robust if and
+only if $D[S]$ is simple and every orientation of $D[S]$ embeds in every
+tournament of order $|S|$.
+\end{lemma}
+\begin{proof}
+A digon in $P(S)$ precludes both containments. Otherwise the arcs of
+$P(S)$ are exactly the directions compulsory in any spanning tournament
+of $G[S]$. The inverse of a bijection realizing one containment realizes
+the other. Reorienting a single arc of $G[S]$ reverses the corresponding
+compulsory direction, independently on each pair.
+\end{proof}
+
+In particular, a matching together with isolated vertices always works.
+Simply order the ends of each chosen tournament pair as required.
+A robust class must induce a forest in $D$, since a cycle can be directed
+cyclically and then fails to embed in a transitive tournament.
+
+\begin{lemma}\label{lem:matching}
+A simple graph on $s$ vertices with minimum degree $\delta$ has a matching
+of size at least $\min\{\floor{s/2},\delta\}$.
+\end{lemma}
+\begin{proof}
+If a maximum matching leaves two vertices $u,v$ uncovered, all their
+neighbors are covered. Each matched edge contributes at most two to
+$d(u)+d(v)$, since three incidences would permit replacement by two
+disjoint edges. Thus the matching has size at least $\delta$.
+\end{proof}
+
+For $m=1$ take singletons. For $k=1$ the degree bound makes $D$ a
+matching with possible isolates. For $m=2$ each vertex has at most
+$k-1$ double neighbors. The graph of pairs carrying at least one arc
+in $G$ therefore has minimum degree at least $k$ on $2k$ vertices.
+Lemma~\ref{lem:matching} gives a perfect matching.
+
+For $m=3$, Wang's construction~\cite{Wang}, also described
+in~\cite[\S2.5 of the preprint]{KKX}, gives the following example on
+nine vertices. Take two bidirected cliques of orders four and five and
+direct all crossing pairs from the smaller to the larger. Here
+$\delta(G)=11=2\cdot9-2\cdot3-1$. Every directed triangle lies in
+one of the cliques, so even a cyclic triangle factor is impossible.
+The directions matter already on a single triple. The four arcs
+$xy,yz,xz,zx$ realize both tournaments, whereas reversing $yz$ destroys
+the cyclic one.
+
+For every $m\ge2$ the bound in \eqref{eq:degree} is sharp whenever it
+suffices. Take $D$ to be the complement of the multigraph $M_1$ of
+Czygrinow et al.~\cite[immediately after Theorem~1.8]{CDMT}.
+Thus $D$ consists of a double clique of order $k+1$ and isolates.
+Then $\delta(G)=2km-2k-2$, and two of the $k+1$ vertices must lie
+in the same tile.
+
+\subsection{Four and five vertices}
+
+\begin{lemma}\label{lem:path}
+A four-set is robust exactly when it induces a simple linear forest
+in $D$. A five-set is robust exactly when it induces a simple linear
+forest in $D$ with no spanning path.
+\end{lemma}
+\begin{proof}
+We give the four-vertex path embedding explicitly, a special case of
+\cite[Proposition~1.7]{CDMT}. Label the tournament vertices $0,1,2,3$.
+Let $L$ have all arcs increasing. In $S$ and $R$ the vertices $1,2,3$
+form the directed cycle in that order and $0$ is a source and a sink,
+respectively. Let $C$ have the cycle $01230$ and arcs $02,13$, writing
+$ij$ for $i\to j$. These exhaust the isomorphism types. In the absence
+of a cyclic triangle the arc relation is transitive. For a cyclic
+triangle, rotation identifies all choices of the same number of
+outneighbors of the fourth vertex. The two mixed cases both occur in
+$C$, using the triangles on $013$ and $023$.
+
+The entries below give path orders. A plus sign means that the
+corresponding arc points forward along the displayed order.
+\begin{center}
+\begin{tabular}{@{}ccccc@{\qquad\qquad}ccccc@{}}
+\toprule
+Signs&$L$&$S$&$R$&$C$&Signs&$L$&$S$&$R$&$C$\\
+\midrule
+$+++$&0123&0123&1230&0123&$-++$&1023&1023&0123&1023\\
+$++-$&0132&1230&1203&0132&$-+-$&1032&1032&1302&3120\\
+$+-+$&0213&1203&1023&0213&$--+$&2103&1302&1320&0312\\
+$+--$&0321&0132&1032&1203&$---$&3210&1320&0132&0321\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every linear forest on four vertices extends to a path, whose extra
+edges can be oriented arbitrarily. On five vertices, a four-vertex
+path and an isolate are covered by the same argument. The remaining
+positive cases are subgraphs of a three-vertex path and a disjoint
+edge. Every tournament on at least four vertices has a transitive
+triple, obtained from a vertex and two of its outneighbors. This
+triple accommodates any orientation of the shorter path.
+
+For necessity, besides double edges and cycles we must exclude claws.
+An outward claw fails in $C$ and in the regular tournament of order
+five, both of maximum outdegree two. Finally, orient a spanning
+five-vertex path as $0\to1\leftarrow2\to3\leftarrow4$. In the regular
+tournament with $i\to i+1,i+2$ modulo five, each of the two sinks
+would have both its inneighbors among the three sources. The arc
+between the sinks makes this impossible.
+\end{proof}
+
+
+\section{Four vertices per tile}\label{sec:four}
+
+By Lemma~\ref{lem:path} it suffices to partition a standard multigraph
+$H$ on $4k$ vertices with $\Delta(H)\le D_0:=2k-1$ into sets of four
+inducing simple linear forests. Call such sets \emph{good}. Write
+$d_X(v)=\sum_{x\in X}w(v,x)$, let $e(X)$ count edges inside $X$,
+and let $e(X,Y)$ count edges between disjoint sets. All counts include
+multiplicity.
+
+Consider, for instance, a cut with sides of sizes $4a+2$ and $4b+2$.
+We would like to remove two vertices on each side and apply induction.
+If a vertex on the first side has internal degree $2a$, the removal
+must either include this vertex or take a neighbor of it. Moreover the
+vertices taken from the two sides must together form a good set. We
+first solve the completion problem that arises when only one vertex
+on each side has been prescribed.
+
+\subsection{Completing a prescribed pair}
+
+\begin{lemma}\label{lem:pair}
+Let $T$ be a pair in $H$ and let $X,Y$ partition $V(H)\setminus T$.
+There are $x\in X$ and $y\in Y$ for which $T\cup\{x,y\}$ is good
+under either of the following hypotheses.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $e(T)=0$ and each side contains a vertex $v$ with $d_T(v)\le1$.
+\item $e(T)=1$ and each side contains a vertex $v$ with $d_T(v)=0$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For $Z=X,Y$ put $Z_i=\{v\in Z:d_T(v)=i\}$ and
+$h(Z)=2|Z_0|+|Z_1|$. Since $h(Z)\ge2|Z|-e(T,Z)$,
+\begin{equation}\label{eq:h}
+ h(X)+h(Y)\ge 2(4k-2)-2D_0+2e(T)=2D_0+2e(T).
+\end{equation}
+Assume there is no completion. In (i) take any $x\in X_0\cup X_1$.
+Every $y\in Y_0$ must be joined twice to $x$, and every $y\in Y_1$
+at least once. Otherwise the four vertices span at most two simple
+edges. Thus $D_0\ge d_T(x)+h(Y)$, and likewise
+$D_0\ge d_T(y)+h(X)$ for every $y\in Y_0\cup Y_1$. Both candidate
+sets are nonempty. By \eqref{eq:h}, $h(X)=h(Y)=D_0$ and every
+candidate has degree zero to $T$. Now both values of $h$ are even,
+whereas $D_0$ is odd.
+
+In (ii) take $x\in X_0$. For $y\in Y_0\cup Y_1$, if $w(x,y)\le1$,
+the two ends of $T$ in a suitable order, followed by $y,x$, give
+a path containing all the induced edges. Thus
+$D_0\ge2|Y_0\cup Y_1|\ge h(Y)$. Taking $y\in Y_0$ gives
+$D_0\ge h(X)$, contradicting \eqref{eq:h}.
+\end{proof}
+
+\subsection{The cut and its critical vertices}\label{sec:cut}
+
+Suppose $k\ge2$. Add edges until no further addition respects both the
+degree and multiplicity bounds. Good sets in the enlarged multigraph
+stay good after deletion of the added edges. Continue to write $H$ for
+the enlarged multigraph. Its vertices of degree less than $D_0$ are
+pairwise joined twice, so there are at most $k$ of them. Among the at
+least $3k$ vertices of degree $D_0$ there are two nonadjacent ones,
+since $3k-1>D_0$.
+
+Following DeBiasio~\cite{DB}, maximize a cut potential over nonempty
+sides $A,B$. With the present degree scale the potential is
+\[
+                 \Phi(A,B)=2e(A,B)-|A||B|.
+\]
+Putting the two nonadjacent full-degree vertices alone on one side
+gives $4D_0-2(4k-2)=0$. A singleton side gives at most $-1$, so every
+maximizer has both sides of size at least two. If some maximizing cut
+has a side of size $3\bmod4$, choose one with that side as small as
+possible.
+
+Write $|A|=4a+r$, $|B|=4b+s$ with $0\le r,s\le3$. For an independent
+set $\varnothing\ne U\subsetneq A$, put $u=|U|$ and suppose
+$d_A(v)\ge j$ for $v\in U$. Moving $U$ across adds at least
+$(2j-D_0)u$ crossing edges and changes the product of the sizes by
+$(|A|-|B|-u)u$. Hence
+\begin{equation}\label{eq:gain}
+ 0\ge\Phi(A\setminus U,B\cup U)-\Phi(A,B)
+ \ge u\bigl(4(j-2a)+2-2r+u\bigr).
+\end{equation}
+The same estimate holds from $B$ to $A$. Taking a singleton yields
+\begin{equation}\label{eq:internal}
+ \Delta(H[A])\le
+ \begin{cases}
+  2a-1 &\text{if }r=0,1,\\
+  2a   &\text{if }r=2,3.
+ \end{cases}
+\end{equation}
+Call $v\in A$ \emph{critical} if $d_A(v)=2a$.
+Let $T_A$ be any maximal independent set of critical vertices in $A$.
+Define $T_B$ analogously.
+
+\begin{lemma}\label{lem:critical}
+We have $|T_A|\le r$ and $|T_B|\le s$. Removing any $r$ vertices of
+$A$ including $T_A$ leaves maximum degree at most $2a-1$ whenever
+$a>0$, and likewise for $B$. If $r=s=2$, the edges on $T_A\cup T_B$
+form a simple matching.
+\end{lemma}
+\begin{proof}
+For $r=0,1$ there are no critical vertices. For $r=2$, three
+independent critical vertices would form a proper subset and give
+positive gain in \eqref{eq:gain}. For $r=3$, four such vertices
+would again form a proper subset. Transferring them gives nonnegative
+gain, preserves the residues and decreases the size of the side of
+residue three. This contradicts the choice among maximizers. Every
+critical vertex outside $T_A$ has a neighbor in $T_A$, which proves
+the degree assertion by \eqref{eq:internal}. The same proof applies
+to $B$.
+
+Suppose $r=s=2$, so $a+b=k-1$. For $u\in T_A$, $v\in T_B$ we have
+$d_B(u)\le2b+1$ and $d_A(v)\le2a+1$. Swapping $u,v$ changes the
+crossing count by
+\begin{equation}\label{eq:swap}
+ d_A(u)-d_B(u)+d_B(v)-d_A(v)+2w(u,v)\ge -2+2w(u,v).
+\end{equation}
+The correction restores the edge $uv$, which stays across the cut.
+A double edge would improve the cut. A single edge forces a tie.
+If $v$ also meets $u'\in T_A\setminus\{u\}$, then $u'$ loses no edge
+to $u$ and gains an edge to $v$. Its new internal degree exceeds $2a$,
+contrary to \eqref{eq:internal} for the tied cut. By symmetry this
+proves the matching assertion.
+\end{proof}
+
+
+\subsection{Choosing the last tile}\label{sec:last}
+
+We prove the partition assertion of Theorem~\ref{thm:four} by induction
+on $k$. For $k=1$ the whole graph is a matching and isolates. Otherwise
+use the cut of Section~\ref{sec:cut}. When $r=s=0$, both sides are
+nonempty and \eqref{eq:internal} permits induction on each. In all other
+cases $r+s=4$, $a+b=k-1$ and $D_0=2a+2b+1$. We seek a good set
+containing $T_A\cup T_B$ with exactly $r$ vertices in $A$ and $s$ in
+$B$. Lemma~\ref{lem:critical} then permits induction on the nonempty
+remainders. There are two splits up to symmetry.
+
+\paragraph{Three vertices from $A$ and one from $B$.}
+Here $b\ge1$ and $T_B=\varnothing$. If $|T_A|=3$, then
+$e(T_A,B)\le3(2b+1)<2(4b+1)$. Some vertex of $B$ adds at most one
+edge to $T_A$.
+
+Otherwise it suffices to find an independent pair $T\subseteq A$
+containing $T_A$ and a vertex of $B$ with degree at most one to $T$.
+Indeed, $e(T,A\setminus T)\le4a<2(4a+1)$, so Lemma~\ref{lem:pair}(i)
+applies with $X=A\setminus T$, $Y=B$.
+If $|T_A|=2$ take $T=T_A$, since $e(T_A,B)\le2(2b+1)<2|B|$.
+
+If $T_A=\{u\}$, let $Z$ consist of the other vertices of $A$ missing
+$u$, so $|Z|\ge2a+2$. If no $z\in Z$ works with $u$, every such $z$
+has
+\[
+             d_B(z)\ge2|B|-d_B(u)\ge6b+1.
+\]
+Comparing with $D_0$ gives $a\ge2b$. Since $d_B(u)\le2b+1<|B|$,
+some $y\in B$ misses $u$. Failure now forces $y$ to be joined twice
+to each vertex of $Z$, giving $D_0\ge4a+4$, impossible for $a\ge2b$.
+
+If $T_A$ is empty, use
+$e(A,B)\le D_0\min\{|A|,|B|\}<|A||B|$, since the larger side has
+at least $2k$ vertices. Choose $y\in B$ with $d_A(y)<|A|$ and a
+nonneighbor $u\in A$ of $y$. At least $2a+2$ other vertices of $A$
+miss $u$. Since $d_A(y)\le4a+2$, one of them, say $z$, satisfies
+$w(y,z)\le1$. Take $T=\{u,z\}$.
+
+\paragraph{Two vertices from each side.}
+Now $|A|=4a+2$, $|B|=4b+2$ and $T_A\cup T_B$ induces a matching.
+We distinguish three possibilities for the prescribed vertices.
+
+\smallskip
+\noindent\emph{Two prescribed on one side.}
+Suppose $|T_A|=2$. If $|T_B|=2$, we are done. Otherwise $b\ge1$,
+since for $b=0$ the two vertices of $B$ are independent and both
+critical. Take $y$ to be the prescribed vertex of $B$ if present.
+If none is prescribed, choose $y\in B$ with $d_{T_A}(y)\le1$, using
+$e(T_A,B)\le4b+2<2|B|$. In either case $T_A\cup\{y\}$ spans at most
+one edge. Its degree to $B\setminus\{y\}$ is at most
+$4b+2+2b<2(4b+1)$. A fourth vertex there adds at most one edge.
+
+\smallskip
+\noindent\emph{One prescribed on each side.}
+Write $T_A=\{u\}$, $T_B=\{v\}$ and $T=\{u,v\}$. In the sum of the two
+degrees into $A$ only $d_A(v)$ counts $uv$. Hence
+\[
+ e(T,A\setminus T)=d_A(u)+d_A(v)-w(u,v)\le4a+1-w(u,v).
+\]
+Among the $4a+1$ remaining vertices of $A$ there is one of degree at
+most one to $T$, and one of degree zero if $w(u,v)=1$. The same holds
+in $B$. Apply Lemma~\ref{lem:pair} to these two remainders.
+
+\smallskip
+\noindent\emph{At most one prescribed in total.}
+Put the prescribed vertex in $A$ by naming the sides appropriately.
+If there is none, arrange that $a\le b$.
+
+If $b>2a$, choose an independent pair $T\subseteq A$ including the
+prescribed vertex if present. This is possible by
+$\Delta(H[A])\le2a<|A|-1$. Since
+\[
+       2D_0+2b=4a+6b+2<8b+2=2(|B|-1),
+\]
+first choose $y\in B$ with $d_T(y)\le1$, using $e(T,B)\le2D_0$.
+Then $d_B(y)\le2b$ allows a vertex in $B\setminus\{y\}$ adding at
+most one edge to $T\cup\{y\}$.
+
+Suppose $b\le2a$. Choose a nonadjacent pair $x\in A$, $y\in B$, with
+$x$ prescribed if possible. A prescribed $x$ has $d_B(x)\le2b+1<|B|$.
+In the other case the larger side has size greater than $D_0$. For
+$T=\{x,y\}$ we have
+\[
+    e(T,A\setminus T)\le2a+D_0=4a+2b+1\le8a+1<2(4a+1).
+\]
+The corresponding bound for $B$ is $4b+1$ if $x$ was prescribed,
+and $2b+D_0\le8b+1$ otherwise, using $a\le b$ in the latter case.
+Both are less than $2(4b+1)$. Lemma~\ref{lem:pair}(i) finishes the
+construction.
+
+In each split the nonempty remainders have orders $4a$ or $4b$ with
+smaller indices than $k$. This completes the induction. Applying
+Lemma~\ref{lem:path} to the partition of $D$ gives the required
+robust tiling.
+
+
+\subsection{Finding the partition}
+
+The proof uses only a few local optimality conditions. We describe how
+to obtain them without searching all cuts. In an instance of order
+$N=4k$ with $k\ge2$, saturate $H$ by scanning each pair once and adding
+as many edges as its multiplicity and the two endpoint degrees allow.
+This suffices since degrees only increase. Start with the cut of value
+zero above. Apply the following tests in order, restarting after each
+change. Ties in the choice of vertices can be resolved by their labels.
+
+\begin{enumerate}
+\item If \eqref{eq:internal} fails on either side, move a violating
+vertex across. The lower bound in \eqref{eq:gain} is strictly positive.
+In particular the new cut cannot have a singleton side.
+\item Construct $T_A,T_B$ greedily. If a side of residue two has three
+selected vertices, transfer three. If a side of residue three has four,
+transfer four. These subsets are proper by their sizes. The first move
+increases $\Phi$ strictly. The second increases it or shrinks the
+unique side of residue three by four at unchanged potential.
+\item For $r=s=2$, swap the ends of a double edge between the selected
+sets if there is one. By \eqref{eq:swap} this improves the cut.
+Otherwise, if a selected vertex has two selected neighbors across the
+cut, swap it with one of them. The potential does not decrease. The
+other neighbor now violates \eqref{eq:internal}, so move it across
+immediately. This combined step strictly increases $\Phi$.
+\end{enumerate}
+
+The integer $\Phi$ lies between zero and $2|E(H)|$. Between successive
+strict increases there are at most $N/4$ transfers of four vertices.
+Thus $O(N^3)$ steps suffice, each using $O(N^2)$ operations on the
+multiplicity matrix. At termination \eqref{eq:internal} and all
+conclusions of Lemma~\ref{lem:critical} hold. Whenever a last tile is
+needed, Section~\ref{sec:last} guarantees one, which can be found by
+testing at most $\binom N4$ sets. The recursion has at most $2k-1$
+nonempty nodes. Each node producing no tile has two children, and the
+other nodes produce distinct output tiles, including the base cases.
+This gives the asserted $O((4k)^6)$ bound and completes the proof of
+Theorem~\ref{thm:four}.
+
+\begin{proof}[Proof of Corollary~\ref{cor:linear}]
+Write $4k-n=pk+q$, $0\le q<k$. Adjoin $p$ disjoint double cliques of
+order $k$ and, if $q>0$, one of order $q$, with no other new edges.
+Their maximum degree is at most $2k-2$. Partition the enlarged graph
+as above. Each part contains exactly one vertex of each added
+$k$-clique, and exactly $q$ parts meet the last clique. Removing the
+added vertices proves the assertion.
+\end{proof}
+
+\section{Two parts}\label{sec:two}
+
+A coloring with both color classes inducing matchings would suffice at
+every order. The Petersen graph has no such bisection
+\cite[Section~1]{HLM}. Allowing one two-edge path on each side
+gives enough flexibility for exact balance.
+
+\begin{lemma}\label{lem:flip}
+Every standard multigraph of order $2m$ and maximum degree at most
+three has a bisection in which each side induces isolated vertices,
+single edges and at most one path on three vertices.
+\end{lemma}
+\begin{proof}
+We adapt the terminal coloring argument of Hao, Luo and
+M\'a\v{c}ajov\'a~\cite[Section~3]{HLM}. We count parallel edges
+separately and will sometimes stop before the coloring is terminal.
+
+Color the vertices black and white in arbitrary proportions. A
+\emph{flip} changes the color of a vertex incident to at least two
+monochromatic edges. It removes at least two such edges and creates
+at most one. Thus every sequence of flips continued as far as possible
+ends in a \emph{terminal} coloring, in which each color induces a
+matching and isolates.
+
+Suppose the current black count is $b$ and that marking $e_B$ black
+and $e_W$ white edges for deletion leaves matchings in both colors.
+Every reachable terminal black count belongs to
+\begin{equation}\label{eq:flip}
+                       [b-e_B,b+e_W].
+\end{equation}
+Indeed, a black-to-white flip removes at least one marked black edge.
+Erase the marks on the disappearing edges and mark the possible new
+white edge. The unmarked edges of each color still form a matching,
+and the interval only shrinks. The reverse flip has the same property.
+At termination the interval contains the current count.
+
+Suppose that no bisection as in the lemma exists. Give a terminal
+coloring sign $-$ or $+$ according as its black count is smaller or
+larger than $m$.
+
+\smallskip
+\noindent\emph{Pair comparison.}
+Two colorings agreeing outside the ends $u,v$ of a support edge have
+continuations to terminal colorings of the same sign. To see this,
+perform identical flips off $u,v$ until the restriction to the other
+vertices is terminal, using only edges of that restriction. These
+flips are legal in the whole graph. Write $s$ for the resulting
+black count off $u,v$. In each coloring now perform flips at $u,v$
+only until neither is eligible.
+
+If $u,v$ have the same color, their edge is single and neither has
+another neighbor of that color. The coloring is terminal with count
+$s$ or $s+2$. If $u,v$ have different colors, each color has gained
+one vertex with at most one edge to its matching. This gives exactly
+the component types allowed in the lemma. Marking the possible new
+edge of each color in \eqref{eq:flip} puts every subsequent terminal
+count in $[s,s+2]$.
+
+Opposite signs in this interval require $s=m-1$. A split pair would
+then already give the desired bisection. Otherwise the pair must be
+black in one coloring and white in the other. As the exterior
+colorings agree, neither end can have any exterior neighbor. Splitting
+this isolated single edge gives a bisection as well. This proves the
+comparison.
+
+\smallskip
+\noindent\emph{Uniqueness of the sign.}
+Induct on the number of monochromatic edges to show that all terminal
+outcomes of one coloring have the same sign. This is immediate at
+a terminal coloring. After either of two proposed first flips the sign
+is unique by induction. Distinct nonadjacent flips commute and give
+a common continuation. For adjacent vertices apply the pair comparison
+to the two resulting colorings. Thus the signs agree.
+
+Finally, two colorings differing at a single nonisolated vertex have
+the same terminal sign by the pair comparison with any neighbor. For
+an isolated vertex, identical flips elsewhere give counts differing
+by one, which cannot have opposite signs. Single-vertex changes
+connect all colorings, but interchanging black and white in a terminal
+coloring reverses its sign. This contradiction proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:two}]
+Section~\ref{sec:criterion} covers $m\le2$. For $m\ge4$ apply
+Lemma~\ref{lem:flip} to $D$. We show that even the bisection
+of~\cite{MM} suffices. Fix a side and an orientation of its edges.
+Every orientation of a three-vertex path $P_3$ embeds in a transitive
+triple. If there is no $P_3$ component, no triple is needed.
+For one $P_3$, at least four target vertices are available, so some
+vertex has two outneighbors and these three form a transitive triple.
+For two or more such paths, embed one path at a time on a transitive
+triple until just two paths remain. At least six vertices are still
+available for this last pair.
+
+Any six tournament vertices split into two transitive triples
+\cite[proof of Proposition~1.7]{CDMT}. Indeed, take $v$ with at least
+three outneighbors. If it has at least four, select four. Two agree in
+direction relative to the sixth vertex, and the other two go with $v$.
+Otherwise let $X$ be the three outneighbors and $a,b$ the inneighbors,
+with $a\to b$. If some $x\in X$ gives a transitive triple with $a,b$,
+use $v$ with the other two. Failing this, $b\to x\to a$ for all $x\in X$.
+Take $a$ with two vertices of $X$, and $b,v$ with the last one.
+
+In all cases place the remaining edges on arbitrary disjoint pairs
+in their required directions and use the unused vertices for isolates.
+Lemma~\ref{lem:criterion} gives robustness.
+\end{proof}
+
+\paragraph{Remark.}
+The case $(k,m)=(2,3)$ also admits a robust tiling. Add edges to $D$
+until it is maximal subject to multiplicity at most two and degree at
+most three. Vertices of degree below three are pairwise joined twice,
+so there are at most two. By parity the total deficit from degree three
+is zero or two. Take a terminal coloring as in Lemma~\ref{lem:flip}.
+If the larger side has size $s>3$, the number of crossing edges lies
+between $2s-2$ and $3(6-s)$. Thus $s=4$ with equality throughout.
+All deficits lie on this side and every vertex there has internal degree
+one. Two deficient vertices would form a monochromatic double edge,
+so a single vertex has degree one. Moving it balances the sides and
+preserves both matchings, as does deleting the added edges.
+Lemma~\ref{lem:criterion} applies. Thus the first obstruction at $m=3$
+occurs at $k=3$.
+
+\section{Deleting and restoring cliques}\label{sec:blocks}
+
+For the rest of the proof $k\ge3$, $m\ge4$, $d=2k$ and
+\eqref{eq:degree} holds. We use the notation $R,N,r$ of
+Theorem~\ref{thm:reduction}. We refer to the deleted double $k$-cliques
+and single $2k$-cliques as \emph{blocks}. Colors are the elements of
+$[k]=\{1,\ldots,k\}$ and specify the parts of a partition.
+
+A vertex of a double block uses $2k-2$ of its degree internally.
+It therefore has at most one external edge, necessarily single, and
+its double neighbors determine the block. A single block is a whole
+component of $D$. This proves disjointness, and deletion cannot create
+new blocks since it leaves all multiplicities among surviving vertices
+unchanged. In particular $k$ divides $N$.
+
+For any partition of $R$ into $k$ classes of size $r$, assigning all
+$k$ colors once each in every double block and twice each in every
+single block restores the size $m$ in every class. Within a color,
+the added vertices are isolates, disjoint edges or leaves attached
+to $R$. In particular no two components on $R$ merge, and the order
+of each component meeting $R$ increases by a factor of at most $d$.
+If $N=0$ this proves Theorem~\ref{thm:reduction}(i) immediately.
+
+There are two ways to use this observation. For large $N$ we shall
+reserve many small components and spend their places in the tournament
+while embedding the larger trees. For small $N$ we need to bound the
+number of leaves that must attach to a given class, even if the number
+of blocks is arbitrarily large.
+
+\begin{lemma}\label{lem:restore}
+Suppose $r>0$ and $R$ is partitioned into classes $S_1,\ldots,S_k$
+of size $r$, each free of double edges. There is a restoration with
+at most $2r-1$ leaves attached to each $S_i$. If $r=1$ the resulting
+partition is robust. For $r\ge2$, fix an integer $p\ge r$ and suppose
+each $P(S_i)$ embeds in every tournament of order $p$. Then the
+restored partition is universal provided
+\begin{equation}\label{eq:restore}
+                         m\ge 12r-2+p.
+\end{equation}
+\end{lemma}
+\begin{proof}
+At each vertex of a double block forbid the color of its neighbor in
+$R$, if any. A permutation of the colors avoids every prohibition
+unless all vertices forbid the same color. Indeed, choose a permutation
+with fewest violations. If the holder of color $i$ forbids it, exchange
+its color with that of any vertex accepting $i$. The old holder accepts
+every other color, so this would decrease the number of violations.
+If all vertices forbid $i$, there is exactly one violation.
+
+Thus a leaf attached to $S_i$ comes from a block with $k$ edges into
+$S_i$, one leaf per such block. Their number is at most
+\[
+                 \floor{(2k-1)r/k}\le 2r-1 .
+\]
+No edge between restored vertices can extend an attached leaf.
+For $r=1$ we have only single edges and isolates in each class.
+
+We use the following elementary tournament estimate. At most $2t-1$
+vertices have outdegree less than a positive integer $t$. Indeed, any
+$s$ such vertices span $\binom s2\le s(t-1)$ arcs. The same holds
+for indegree. In an arbitrary tournament of order $m$, at least
+$m-2(6r-1)$ vertices therefore have both degrees at least $3r$.
+By \eqref{eq:restore} we may embed $P(S_i)$ in a subtournament on $p$
+of them. Now embed its leaves one at a time in the whole tournament.
+At each step fewer than $3r$ images are in use, so the required
+direction is available at the prescribed image. Finish with the
+remaining pairs and isolates. Lemma~\ref{lem:criterion} applies.
+\end{proof}
+
+In particular, if a universal tiling on $R$ is given, we can take
+$p=r$ and $m\ge13r$ suffices. When $r=3$ we will use acyclic triples
+and $p=4$, which still fits in \eqref{eq:restore}. We next prove
+the large-remainder assertion, independently of the directions.
+
+\section{Small trees on a large remainder}\label{sec:large}
+
+Assume throughout this section that $N\ge d^{46}$. A greedy coloring
+that always adds a vertex with at most one earlier edge of its color
+keeps each color class a forest. It gives little direct control over
+the class sizes or the orders of the trees. To correct the sizes later
+we first color a collection of disjoint neighborhoods, each with a
+center that can change color. Other neighborhoods give isolated centers.
+A second choice, the order of the greedy steps, controls both the
+effect of a single color choice on later choices and the growth of
+each tree.
+
+\subsection{Two local colorings}
+
+The support of a multigraph has one edge for each pair of positive
+multiplicity. For $x\in R$ write $h(x)$ for its number of double
+neighbors in $D[R]$. Partition the possible values in increasing
+order into the four ranges
+\[
+             \{0\},\qquad [1,k-3],\qquad \{k-2\},\qquad \{k-1\},
+\]
+omitting the empty range if $k=3$. Call $x$ \emph{eligible} if no
+neighbor in $D[R]$ belongs to a higher range. Every vertex of $R$
+is within support distance three of an eligible vertex, by following
+strict increases.
+
+\begin{lemma}\label{lem:local}
+On the closed neighborhood in $D[R]$ of an eligible vertex $x$ there
+exist both of the following colorings.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item The center $x$ is alone in its color.
+\item The neighbors have fixed colors and $x$ can take either of two
+specified distinct colors.
+\end{enumerate}
+In each coloring, including both choices in \textup{(ii)}, each color
+induces a simple forest with components of order at most three.
+\end{lemma}
+\begin{proof}
+Call two vertices compatible if they have no double edge between them.
+A set of $s\le2p$ vertices, each incompatible with at most $p-1$ of the
+others, can be divided into at most $p$ groups, each a singleton or a
+compatible pair. For $s>p$ apply Lemma~\ref{lem:matching} to the graph
+of compatible pairs, whose minimum degree is at least $s-p$, to obtain
+$s-p$ disjoint pairs. For $s\le p$ use singletons.
+
+Let $h=h(x)$ and let $\ell$ count the single neighbors of $x$ in $R$.
+Thus $2h+\ell\le2k-1$. For (ii) we reserve two colors for the possible
+choices at $x$.
+
+\paragraph{The case $h=k-1$.}
+Here $\ell\le1$. Two double neighbors must be compatible, since
+otherwise $x$ belongs to a double block. Group them and give the
+other double neighbors separate colors, using $k-2$ colors. The
+possible single neighbor takes one reserved color. Either reserved
+color works at $x$, and at least one isolates it.
+
+\paragraph{The case $1\le h\le k-2$.}
+The open neighborhood has at most $2k-2$ vertices, each with at most
+$k-2$ double neighbors by eligibility. Apply the grouping observation
+with $p=k-1$ for (i). For (ii) place $\min\{\ell,2\}$ single neighbors
+in distinct reserved colors. If $\ell\le2$, give each double neighbor
+a separate color. If $\ell\ge3$ and $h\le k-3$, there are at most
+$2k-3-h\le2(k-2)$ remaining vertices, each with at most $k-3$ double
+neighbors. Apply the observation with $p=k-2$.
+
+This leaves $h=k-2$, $\ell=3$. If a single neighbor is compatible with
+some double neighbor, group that pair and reserve the other two single
+neighbors for the two choices. Otherwise each of the three single
+neighbors is joined twice to every double neighbor. The double
+neighbors cannot be pairwise doubly adjacent, since each would then
+have at least $(h-1)+1+3=k+1$ double neighbors. Pair two compatible
+double neighbors to free a color for the third single neighbor.
+
+\paragraph{The case $h=0$.}
+By eligibility the neighborhood induces a simple graph. For
+$\ell\le2k-2$ use pairs and possibly a singleton for (i). For (ii)
+put up to two neighbors separately in the reserved colors, and group
+the rest in pairs or singly in the other $k-2$ colors. If $\ell=2k-1$,
+two neighbors $u,v$ are nonadjacent because single blocks have been
+deleted. For (i) group $u,v$ with a third neighbor, pair off the other
+$2k-4$ vertices and give $x$ its own color. For (ii) give $u,v$ the
+first reserved color and the third neighbor the second. Pair off the
+rest as before. The missing edge $uv$ prevents a triangle in either
+construction.
+\end{proof}
+
+Choose a maximal collection of eligible centers at pairwise distance
+at least four in the support of the \emph{original} $D$, allowing
+infinite distance. Their closed neighborhoods in $D[R]$ are disjoint
+with no edges between them. In the original $D$, for each deleted
+double block $H$ the union $\bigcup_{v\in H}N_D(v)$ contains at most
+one chosen center. Two such centers would be joined by a path of
+length at most three through $H$. Every vertex of $R$ is within
+distance six of a chosen center in the original support. A ball of
+radius six has at most $d^6$ vertices, as each step including the
+option to stay put has at most $d$ choices. There are therefore
+at least $N/d^6$ centers.
+
+
+\subsection{An order controlling the dependence}\label{sec:order}
+
+Split the centers as equally as possible into two families. Each has
+at least $N/(3d^6)$ members. Use Lemma~\ref{lem:local}(i) at centers
+of the first family, and (ii) at centers of the second, designating
+one choice as initial and the other as alternate. In each of these
+neighborhoods independently, apply a uniform permutation of the $k$
+color names to all the assignments, including the alternate. Call
+the closed neighborhoods in $D[R]$ \emph{initial sets} and let $U$
+consist of the vertices of $R$ outside them.
+
+Process $U$ in a fixed order, taking all initial sets first. At $v$
+choose uniformly among colors in which $v$ has total multiplicity at
+most one to earlier vertices. Every color still induces a simple
+forest. If $f_v$ is the number of later support neighbors in $R$, at
+most $\floor{(d-1-f_v)/2}$ colors are excluded. At least $(1+f_v)/2$
+colors are available. The conditional probability of any particular
+color is thus at most
+\[
+                        p_v=\min\{1,2/(1+f_v)\}.
+\]
+
+Draw an arrow $u\to v$ on each support edge with $v\in U$ and $u$
+earlier, omitting edges within initial sets. Define, in reverse order,
+\begin{equation}\label{eq:influence}
+                    L_u=1+\sum_{u\to v}p_v L_v.
+\end{equation}
+Thus $L_u$ counts directed paths starting at $u$ with weight equal
+to the product of the $p_v$ at their successive destinations. The
+empty path has weight one. We use the same sum to control discrepancies
+between two colorings and descendants in a single coloring.
+
+\begin{lemma}\label{lem:order}
+There is an order of $U$ such that $L_u\le M:=d^6$ for all $u\in R$.
+\end{lemma}
+\begin{proof}
+Work in the support on the unprocessed set $Y\subseteq U$. Choose
+$S\subseteq Y$ maximizing
+\[
+                  \sum_{v\in S}\deg_Y(v)-3e_{\rm s}(S),
+\]
+where both degrees and the edge count $e_{\rm s}$ refer to the
+support. Include all current isolates. Removing or adding one vertex
+shows that
+\[
+ \deg_S(v)\le \deg_Y(v)/3\quad(v\in S),\qquad
+ \deg_S(v)\ge \deg_Y(v)/3\quad(v\in Y\setminus S).
+\]
+List this layer $S$ in any order and repeat on $Y\setminus S$.
+A singleton of positive degree gives a positive objective whenever
+there is an edge. The residual maximum degree decreases by a factor
+of at least $3/2$ while positive. After at most
+$\ell=\ceil{\log_{3/2}d}$ such layers only isolates can remain,
+since the initial maximum degree is at most $d-1$. List them last.
+
+Write $b_v=L_v/(1+f_v)$ on $U$. At most a third of the later neighbors
+of a vertex in $S$ lie in its own layer. Indeed, all neighbors outside
+$S$ in $Y$ remain later, whereas some inside $S$ may already have
+been listed. Suppose later layers have $b_v\le B$ for some $B\ge1$.
+In reverse order within $S$, assume the successors there have
+$b_v\le4B$. When there are successors, their average $b_v$ is at
+most $(4B+2B)/3=2B$. Since $p_vL_v\le2b_v$,
+\eqref{eq:influence} gives $L_u\le1+4B f_u$, hence $b_u\le4B$.
+
+The final isolates have $b_v=1$. It follows that
+$b_v\le4^\ell\le4d^{7/2}$, using $(3/2)^7\ge16$.
+Consequently $L_v\le4d^{9/2}$ in $U$. At an initial vertex,
+\eqref{eq:influence} gives $L_u\le1+8d^{9/2}\le d^6$ since $d\ge6$.
+\end{proof}
+
+\subsection{Class sizes and component orders}
+
+\begin{lemma}\label{lem:variance}
+Let $Y_i$ be the size of color $i$ in $R$ before any changes of color.
+In the order of Lemma~\ref{lem:order},
+\[
+              \E Y_i=N/k,\qquad \Var(Y_i)\le N(dM)^2 .
+\]
+\end{lemma}
+\begin{proof}
+The mean follows by symmetry of the color names. Expose the initial
+permutations one by one and then the greedy choices in order. Fix a
+history and compare two possible outcomes at the next exposure.
+Couple all later initial permutations identically.
+
+At a subsequent greedy vertex $v$, suppose $j$ earlier support
+neighbors have different colors in the two processes. Write $E,F$
+for the respective sets of available colors. A changed neighbor can
+exclude only its new color and admit only its old color. Thus
+$|E\setminus F|,|F\setminus E|\le j$. Couple the uniform choices
+by placing mass $1/\max\{|E|,|F|\}$ on each common choice, and couple
+the residual masses arbitrarily. The disagreement probability is
+\[
+             1-\frac{|E\cap F|}{\max\{|E|,|F|\}}\le j p_v .
+\]
+After averaging over the past, the disagreement probability at $v$
+is at most $p_v$ times the sum of such probabilities at its
+predecessors. Expanding along the arrows, the expected total number
+of discrepancies is at most the sum of $L_u$ over the vertices changed
+at the exposure being compared. At most $d$ vertices changed there,
+so the two conditional expectations of $Y_i$ differ by at most $dM$.
+
+The successive conditional expectations thus have increments of
+absolute value at most $dM$, since the preceding value is an average
+of the possible next values. Each increment has conditional mean zero
+given its past. Distinct increments are therefore orthogonal, by
+conditioning just before the later one. Their sum is $Y_i-\E Y_i$.
+There are at most $N$ increments, proving the variance estimate.
+\end{proof}
+
+When a greedy vertex has an earlier neighbor of its color, call that
+unique neighbor its \emph{parent}. Initially ignore edges internal to
+the initial sets, so their vertices have no parents. Let $X_u$ count
+$u$ and all its descendants in this forest. A bound on the mean alone
+would give poor control of the largest tree. We instead keep track of
+the possible future descendants of all vertices already reached.
+
+\begin{lemma}\label{lem:tail}
+For $\theta=1/(4M^2)$ and each $u\in R$,
+\[
+                         \E e^{\theta X_u}\le e^{2\theta L_u}.
+\]
+\end{lemma}
+\begin{proof}
+Start just after $u$ is colored, or after all initial sets are exposed
+if $u$ is initial. Mark $u$. At each subsequent step mark the new
+vertex if its parent is marked. Let $C$ count the vertices already
+marked, and for each unprocessed $v$ put
+\[
+          a_v=p_v\,|\{w:w\to v,\ w\text{ is marked}\}|.
+\]
+Conditionally on the history, the probability that the next vertex
+$v$ is marked is at most $a_v$, by summing over possible parent colors.
+
+Consider the quantity
+\[
+                 \exp\left(\theta C+
+                     2\theta\sum_{v\text{ unprocessed}}a_vL_v\right).
+\]
+Its initial value is $\exp(\theta+2\theta(L_u-1))$. At step $v$ the
+term $a_vL_v$ drops out of the sum. If $v$ is marked, $C$ increases
+by one and the sum gains $L_v-1$ by \eqref{eq:influence}. Hence the
+conditional expected ratio of the new quantity to the old is at most
+\[
+           e^{-2\theta a_v L_v}
+           \bigl[1+a_v\bigl(e^{\theta(2L_v-1)}-1\bigr)\bigr]\le1.
+\]
+Indeed, $0\le x=\theta(2L_v-1)\le1/2$, and the exponential series
+from degree two on is bounded by $x^2/(2(1-x))\le x^2$. Thus
+\[
+             e^x-1\le 2\theta L_v-\theta+4\theta^2M^2
+                    =2\theta L_v.
+\]
+Use $1+y\le e^y$ to obtain the ratio bound, valid also when $a_v>1$.
+The final quantity is $e^{\theta X_u}$. Iterating conditional
+expectations proves the assertion.
+\end{proof}
+
+
+\subsection{Exact balance}
+
+Put
+\[
+                  q=N/d^9,\qquad z=\sqrt N/d^7 .
+\]
+We claim that some outcome has the following three properties.
+\begin{enumerate}[label=(\alph*)]
+\item $|Y_i-N/k|\le q$ for every color $i$.
+\item Each color has at least $q$ centers of the first family. For
+every ordered pair $i\ne j$, at least $q$ centers of the second family
+have initial color $i$ and alternate color $j$.
+\item $X_u\le z$ for every $u\in R$.
+\end{enumerate}
+
+For (a), by Lemma~\ref{lem:variance} the failure probability is at most
+$kN(dM)^2/q^2\le d^{33}/N$. For (b), each count is a sum of independent
+indicators with variance at most $N$. The relevant probabilities are
+$1/k$ and $1/(k(k-1))$, so each mean is at least
+$N/(3d^8)\ge2q$. Summing the squared-deviation bounds over the $k^2$
+counts gives failure probability at most $k^2N/q^2\le d^{20}/N$.
+For (c), Lemma~\ref{lem:tail} gives at most
+\[
+                 N\exp\left(1-\frac{\sqrt N}{4d^{19}}\right).
+\]
+Here we applied $\Pr(Z\ge t)\le\E Z/t$ to the squared deviations and
+to the exponential, respectively. To bound the last expression, set
+$u=\sqrt N/d^{23}\ge1$. Its natural logarithm is
+\[
+ 46\log d+2\log u+1-ud^4/4
+ \le46d+2(u-1)+1-ud^4/4\le-3,
+\]
+since $d^4/4\ge46d+4$ for $d\ge6$. The sum of the three failure
+probabilities is at most $d^{-13}+d^{-26}+e^{-3}<1$.
+
+Fix such an outcome. Match the integer surpluses of colors to the
+deficits arbitrarily. Each color sends at most $q$ vertices in total,
+so (b) supplies enough distinct centers to realize every transfer
+directly. This also works when $q$ is nonintegral. Change each selected
+center once. Every neighbor in $D[R]$ of a changed center belongs to
+its initial set. In particular no greedy vertex has a changed neighbor.
+The parent edges remain exactly as before and the initial color classes
+still consist of trees on at most three vertices. Every component is
+now either a parent tree or a union of at most three such trees joined
+by initial edges forming a tree. Thus the classes have size $N/k$ and
+induce simple forests with component orders at most $3z$. Centers of
+the first family remain isolated in their colors in $D[R]$.
+
+When restoring the blocks we protect these last centers. For any such
+center $x$, at most one double block can have all its $k$ vertices
+adjacent to $x$, as $d_D(x)<2k$. In every other double block adjacent
+to $x$ give its color to a nonneighbor of $x$. Since the vertices of
+each double block together have at most one chosen center as a neighbor
+in $D$, these assignments extend to permutations independently.
+A leaf attached to $x$ has no further edge
+of that color. Each color therefore has at least $q$ vertices in
+components of order at most two. All its larger components are trees of
+order at most $3dz$ by Section~\ref{sec:blocks}.
+
+\subsection{Placing the trees}
+
+\begin{lemma}\label{lem:tree}
+Every orientation of a tree on $s\ge1$ vertices embeds in every
+tournament on at least $2s^2$ vertices.
+\end{lemma}
+\begin{proof}
+Root the tree. Define sets $J_u$ of possible images from the leaves up.
+A leaf allows every tournament vertex. At $u$, require for each child
+$v$ at least $s$ neighbors in $J_v$ in the direction specified by $uv$.
+Among the vertices of $J_v$ at most $2s-1$ fail this test, by the
+degree count in Lemma~\ref{lem:restore} applied inside $J_v$.
+The number excluded by this child is therefore at most
+$|\overline{J_v}|+2s-1$, with complements in the tournament. Summing
+over children and inducting shows that $|\overline{J_u}|$ is at most
+$2s-1$ times the number of edges below $u$. In particular the root
+has an image. Embed downwards, always choosing an unused image in the
+child's set in the required direction. Fewer than $s$ images have
+been used at each choice.
+\end{proof}
+
+Fix any orientation of the single edges and any tournament on $m$
+vertices. In a given color, place the trees of order at least three
+one by one. At every such step at least $q$ vertices remain unused,
+since the components of order at most two are still to be placed.
+Each tree order $s$ satisfies
+\[
+                 2s^2\le18d^2z^2=18N/d^{12}\le N/d^9=q .
+\]
+Lemma~\ref{lem:tree} applies at every step. Place the remaining single
+edges and isolates arbitrarily, ordering each pair as required.
+The partition was chosen using only $D$. This completes the proof of
+Theorem~\ref{thm:reduction}(i).
+
+\section{An equitable partition into sparse acyclic classes}\label{sec:sparse}
+
+If $R$ is small, a different issue arises. Acyclicity alone, guaranteed
+by the equitable coloring theorem of~\cite{CDKM}, permits the compulsory
+directions of a whole transitive tournament. Finding that tournament
+by the elementary recursion costs exponentially many vertices. We
+will impose a second order on the class, independent of a topological
+order, to limit how quickly the candidate sets for an embedding shrink.
+
+Call a digraph \emph{admissible} if it has an order in which each
+vertex has at most two incident arcs to earlier vertices, all pointing
+inwards or all pointing outwards at this vertex. We use the same
+term for a set inducing such a digraph. The property passes to induced
+subdigraphs. A directed cycle is impossible by considering its last
+vertex, and this also excludes a digon. The support is $2$-degenerate
+since the last vertex of any induced subdigraph has degree at most
+two. A four-vertex out-star is admissible, yet does not embed in the
+tournament $C$ of Lemma~\ref{lem:path}. This illustrates why we use
+the extra vertices supplied by the blocks.
+
+\begin{lemma}\label{lem:admissible}
+Let $k,r\ge1$. Every digraph on $kr$ vertices with maximum total
+degree at most $2k-1$ has a partition into $k$ admissible sets of
+size $r$.
+\end{lemma}
+
+The proof uses accessible classes as in Kierstead and
+Kostochka~\cite{KK} and Czygrinow et al.~\cite{CDKM}. The accessibility
+and replacement arguments for a smallest family losing access follow
+Niu and Zhang~\cite[Lemmas~2.2 and~2.3]{NZ}, respectively.
+The key new step is to prove $t<b$, where $t$ is the size of this
+family and $b$ counts the inaccessible classes. We use two priority
+rules because two arcs on distinct pairs may allow an insertion,
+whereas a digon always prevents it.
+
+\begin{proof}
+Induct on $k$, the case $k=1$ following from the degree bound one.
+At fixed $k,r$ take a counterexample with fewest arcs. It has an arc.
+Partition after removing this arc and uncolor one end before putting
+it back. This gives a partial coloring with one uncolored vertex, one
+class $C$ of size $r-1$ and all others of size $r$, each admissible.
+
+Say a vertex can \emph{enter} a class if adding it preserves
+admissibility. Draw an arrow $V\to W$ between distinct classes if
+some vertex of $V$ can enter $W$. Along a simple directed path we
+can move one witness per arrow simultaneously. Each receiving class
+gets a vertex compatible with its original members, and the deletion
+of a departing member preserves admissibility.
+
+Call a class \emph{accessible} if it can reach $C$, allowing the path
+of length zero. Choose a partial coloring maximizing the number $a$
+of accessible classes. Put $b=k-a$, and let $B$ comprise the vertices
+of inaccessible classes and the uncolored vertex. No $y\in B$ can enter
+an accessible class. Otherwise its class would be accessible or, if
+$y$ is uncolored, shifting along a path to $C$ and inserting $y$ would
+finish the coloring. Each $y$ therefore has at least two incident
+arcs to each accessible class, as a vertex with at most one such arc
+can be appended. Writing $d_B(y)$ for total degree into $B$, we have
+\begin{equation}\label{eq:B}
+          |B|=br+1,\qquad d_B(y)\le2b-1,\qquad b\ge1.
+\end{equation}
+Consequently for every $y\in B$ the induction hypothesis partitions
+$B\setminus\{y\}$ into $b$ admissible classes of size $r$.
+
+For $y\in B$ and an accessible class $W$, ignore every single arc
+between $y$ and an isolated vertex of $W$. Call the other incidences
+\emph{retained}. The ignored endpoints can be set aside while inserting
+$y$ and appended afterwards, as each then has just one arc to earlier
+vertices. The argument remains valid when one vertex of $W$ has first
+been deleted. In particular there are at least two retained incidences
+from each $y$ to $W$.
+
+If $a=1$, each vertex of $C$ receives at most $2b$ retained incidences
+from $B$. A nonisolated vertex spends at least one of its $2b+1$
+incidences internally, and an isolated vertex has an even retained
+count. Thus $2(br+1)\le2b(r-1)$, a contradiction. Hence $a\ge2$.
+
+
+\paragraph{Classes that lose access.}
+For an accessible $U$ let $\TT_U$ consist of the other accessible
+classes that cannot reach $C$ after removal of $U$ from the arrow
+graph. For $U=C$ take all other accessible classes. Choose a smallest
+nonempty such family $\TT=\TT_U$ and put $t=|\TT|$. Each member of
+$\TT$ has size $r$. No arrow goes from a member of $\TT$ to an
+accessible class outside $\TT\cup\{U\}$, as this would give a path
+bypassing $U$.
+
+Every accessible class outside $\TT$ can reach $C$ avoiding all of
+$\TT$. For a class other than $U$, take a path avoiding $U$.
+For $U$ itself, take a simple path to $C$. Any visit to $\TT$ in
+either case would give a member of $\TT$ a path to $C$ avoiding $U$.
+Hence $\TT_W\subseteq\TT\setminus\{W\}$ for $W\in\TT$. Minimality
+forces $\TT_W=\varnothing$.
+
+Fix $W\in\TT$, $v\in W$, $y\in B$ and suppose
+$W'=(W\setminus\{v\})\cup\{y\}$ is admissible. Then
+\begin{enumerate}[label=(\roman*)]
+\item $v$ cannot enter any other accessible class,
+\item no $y'\in B\setminus\{y\}$ can enter $W'$.
+\end{enumerate}
+Indeed, recolor $B\setminus\{y\}$ by induction and replace $v$ by $y$,
+leaving $v$ uncolored. All other formerly accessible classes still
+reach $C$ along paths avoiding $W$. If $v$ could enter any of them,
+a path shift would finish the coloring. This proves (i). In particular
+the first witness on an old simple path from $W$ to $C$ was different
+from $v$. This path still works from $W'$. If $y'$ could enter $W'$,
+its new class would give at least one more accessible class, proving
+(ii) by maximality.
+
+\paragraph{The bound $t<b$.}
+Suppose $t\ge b$ and select $b$ classes in $\TT$. For this count use
+\emph{all} arcs, including those ignored above. For each $y\in B$ and
+selected $W$ mark sites in $W$ according to the following rule.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Arcs between $y$ and $W$ & Sites marked in $W$\\
+\midrule
+A double pair only & Its other end (a \emph{double mark})\\
+Two arcs on distinct pairs & Both ends in $W$\\
+Three arcs & The end in $W$ of the arc left over after\\
+& choosing two with the same direction at $y$\\
+Four or more arcs & None\\
+\bottomrule
+\end{tabular}
+\end{center}
+If all three arcs point the same way at $y$, take as the leftover arc
+the one whose end in $W$ comes first in a fixed vertex order.
+For each mark at $v$, we can append $y$ to $W\setminus\{v\}$ since
+at most two arcs of the same direction remain. If two nonadjacent
+vertices of $B$ mark $v$, we can append both, contradicting (ii).
+If one makes a double mark we can even allow a single arc between
+the markers. Append the other vertex first and the double marker last,
+since the latter has no arc to $W\setminus\{v\}$.
+
+Order $B$ uniformly at random. Keep a double mark of $y$ if $y$ comes
+before all its double neighbors in $B$. Keep each other mark of $y$
+if $y$ comes before all its support neighbors in $B$. No site keeps
+two marks. Two doubly adjacent markers cannot both come first relative
+to one another. Two singly adjacent markers would need at least one
+double mark to survive together, which was just ruled out.
+
+For fixed $y$ let $h,s$ count its double and single neighbors in $B$.
+Let $u_1,u_2,u_3$ count the selected classes in the first, second and third
+rows of the table. The selected classes use at least $4b-2u_1-2u_2-u_3$
+arcs and the other accessible classes use at least $2(a-b)$. Thus
+\begin{align}
+ 2h+s+4b-2u_1-2u_2-u_3+2(a-b)&\le2(a+b)-1,\notag\\
+ 2u_1+2u_2+u_3&\ge2h+s+1.\label{eq:marks}
+\end{align}
+By symmetry, the expected number of marks kept for $y$ is
+\[
+                  \frac{u_1}{h+1}+\frac{2u_2+u_3}{h+s+1}.
+\]
+If $s\ge1$, then $2h+s+1$ is at least both $2(h+1)$ and $h+s+1$.
+The display is therefore at least $(2u_1+2u_2+u_3)/(2h+s+1)\ge1$.
+If $s=0$, \eqref{eq:marks} and integrality give $u_1+2u_2+u_3\ge h+1$,
+again sufficient. Summing gives an expectation of at least $br+1$
+marks on just $br$ sites. This proves $t<b$.
+
+\paragraph{Counting the retained incidences.}
+Fix $W\in\TT$. Let $P$ consist of the vertices of $W$ unable to
+enter any other accessible class, and put $Q=W\setminus P$.
+Give each retained incidence from $B$ weight one at an endpoint in
+$P$ and weight $1/2$ at an endpoint in $Q$.
+
+Each $y\in B$ contributes at least two. With exactly two retained
+arcs, deleting the end in $W$ of either arc allows insertion.
+For a digon these two ends coincide. Thus both incidences have their
+ends in $P$ by (i). With three, choose two pointing the same way
+relative to $y$. Deleting the endpoint of the
+third permits insertion, so at least one incidence ends in $P$.
+Both insertions use the observation about isolated vertices. Four or
+more retained arcs suffice without any deletion argument.
+
+A vertex in $P$ spends at least $2(a-1)$ incidences on other accessible
+classes, leaving at most $2b+1$. As in the case $a=1$, an internal
+edge or parity reduces the retained count from $B$ to at most $2b$.
+A vertex in $Q$ has at least two arcs to each of the $a-t-1$
+accessible classes outside $\TT\cup\{U\}$ by the absence of arrows
+to them. Its degree into $B$ is at most
+\[
+           2k-1-2(a-t-1)=2b+2t+1\le4b-1,
+\]
+so its received weight is at most $2b$ as well. Counting at both
+ends yields $2(br+1)\le2br$, the final contradiction.
+\end{proof}
+
+
+\section{Embedding sparse classes and deriving the bounds}\label{sec:embed}
+
+The main new input for a small remainder is the equitable partition
+in Lemma~\ref{lem:admissible}. Its insertion argument uses the common
+direction of the arcs to earlier vertices. For embedding we need only
+that the digraph is acyclic and its underlying graph is $2$-degenerate.
+
+For patterns on at most $a$ vertices the bound $2^{O(\log^2 a)}$
+already follows from ordered Ramsey theory. Pad the pattern to order
+$a$ with isolates and take a topological order. Let $H$ be the
+underlying graph with this order. Order the host tournament arbitrarily
+and color forward arcs red and backward arcs blue.
+A red ordered copy of $H$ realizes the pattern, and a blue clique
+of order $a$ does so in reverse order. Conlon, Fox, Lee and
+Sudakov~\cite[Theorem~3.6]{CFLS} give
+$r_{<}(H,K_a)\le 2^{O(\log^2 a)}$ for $H$ of degeneracy at most
+two. See also Fox, He and Wigderson~\cite[\S5.2, Lemma~5.3
+and Theorem~5.4 of the preprint]{FHW}.
+
+We give a self-contained proof with an explicit constant, using the
+greedy embedding method of~\cite[Section~3]{FHW}. If the greedy
+procedure fails, it yields two large sets with nearly all arcs between
+them pointing the same way. We then switch to a topological order and
+embed its two halves separately.
+
+\begin{lemma}\label{lem:embed}
+For every integer $a\ge2$, every acyclic digraph of order $n\le a$
+whose underlying graph is $2$-degenerate embeds in every tournament
+of order at least
+\[
+               p(a)=\min\{2^{a-1},(2a)^{3\ceil{\log_2 a}}\}.
+\]
+\end{lemma}
+\begin{proof}
+An acyclic digraph has a topological order, obtained by repeatedly
+removing a source. If none existed in a nonempty remainder, following
+incoming arcs would repeat a vertex. Also, every tournament of order
+at least $2^{a-1}$ contains a transitive subtournament of order $a$.
+Choose a vertex and recurse on the larger of its in- and outneighborhoods,
+which has size at least $2^{a-2}$ when $a\ge2$. This proves the first
+bound.
+
+For the second put $\varepsilon=1/(2a)$ and $K=(2a)^3$. We prove by
+induction on $h\ge0$ that $L\ge K^h$ tournament vertices suffice for
+$n\le\min\{a,2^h\}$. The assertion for $n\le1$ is immediate.
+For $h\ge1$, try embedding in an order with at most two earlier
+neighbors per vertex. Such an order is obtained by repeatedly deleting
+a vertex of degree at most two and reversing the deletion order.
+Each unembedded vertex has a set of candidates satisfying the arc
+constraints from its embedded neighbors. Keep used images in these sets when
+they satisfy the constraints, but never choose a used image. At each
+step require the chosen image to retain at least an $\varepsilon$
+fraction of the present candidates of each still unembedded neighbor.
+Every set has size at least $L\varepsilon^2\ge2a$, because at most
+two earlier vertices ever impose constraints on it.
+
+Suppose the step at $v$ fails. At least half its candidates are unused
+and each unused candidate fails the test for some unembedded neighbor.
+There are at most $a$ such neighbors. For one of them, say $w$, the
+set $X$ of failing unused candidates has size at least
+$L\varepsilon^2/(2a)=L/K$. Let $Y$ be the candidate set of $w$.
+If $w\to v$, each $x\in X$ has fewer than $\varepsilon |Y|$
+inneighbors in $Y$. It therefore sends arcs to all but at most
+\[
+                  \varepsilon |Y|+1\le |Y|/a
+\]
+vertices of $Y$, including the possible omission of $x$ itself.
+For $v\to w$ the directions are reversed.
+
+Discard the partial embedding. In the case $w\to v$, embed the first
+$\floor{n/2}$ vertices of a topological order in $X$ by induction.
+Their images have at least
+\[
+           |Y|-\floor{n/2}|Y|/a\ge |Y|/2\ge L/K
+\]
+common outneighbors in $Y$, which automatically exclude those images.
+Embed the last $\ceil{n/2}$ vertices there. In the case $v\to w$,
+embed the last $\floor{n/2}$ vertices in $X$ and the first
+$\ceil{n/2}$ in their common inneighborhood in $Y$. Both halves
+inherit acyclicity and $2$-degeneracy and have order at most $2^{h-1}$.
+Every crossing arc points forward in the topological order. This completes
+the induction. Taking $h=\ceil{\log_2 a}$ gives the result.
+\end{proof}
+
+\begin{proposition}\label{prop:small}
+If $r=1$, or if $r\ge2$ and $m\ge12r+p(r)$, then $G$ has a universal
+tiling. For $r=3$, $m\ge13r$ suffices.
+\end{proposition}
+\begin{proof}
+For $r=1$ use Lemma~\ref{lem:restore} with singleton classes. Otherwise
+apply Lemma~\ref{lem:admissible} to $P(R)$, whose maximum total degree
+is at most $2k-1$ by \eqref{eq:complement}. In each resulting class
+$S_i$ the induced digraph is precisely $P(S_i)$. Lemma~\ref{lem:embed}
+gives the required embeddings on $p(r)$ vertices and
+Lemma~\ref{lem:restore} restores the blocks. For $r=3$ we have $p(3)=4$,
+and $13r\ge12r-2+4$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fixed}]
+By Theorem~\ref{thm:reduction}(i) we may suppose $0<N<d^{46}$. Thus
+\[
+                      1\le r<d^{46}/k=2d^{45}=A.
+\]
+For $r\ge2$ we have $12r+p(r)\le12A+(2A)^{3\ceil{\log_2 A}}=F(k)$.
+Proposition~\ref{prop:small} gives the conclusion, including $r=1$.
+Since $\log A=O(\log k)$ this is a quasipolynomial threshold.
+\end{proof}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:reduction}]
+Part (i) was proved in Sections~\ref{sec:blocks} and~\ref{sec:large}.
+For (ii) use Lemma~\ref{lem:restore} with $p=r$ when a tiling on
+$R$ is given, and Proposition~\ref{prop:small} when $r=3$.
+
+For (iii), let $G$ be a counterexample. Theorem~\ref{thm:four} and
+the elementary cases give $m\ge5$. If $m<13A$, take $G$ itself.
+Otherwise (i) implies $0<r<A$, and $m\ge13r$. By (ii), $r\ne3$ and
+$G[R]$ has no universal tiling into $k$ parts. Its missing-arc
+multigraph is $D[R]$. In particular
+\[
+                  \delta(G[R])=2(kr-1)-\Delta(D[R])\ge2kr-2k-1 .
+\]
+Hence $G[R]$ is an induced counterexample. Again $r\ge5$, so taking
+$m'=r$ proves (iii), since $13A=26(2k)^{45}$.
+\end{proof}
+
+\section{Fixed directions and finite checks}\label{sec:checks}
+
+A transitive triple of compulsory arcs and an isolate embed in every
+four-vertex tournament. Reversing the long arc of the triple creates a
+cycle, so this example distinguishes a universal tile from a robust one.
+For small orders one can describe the difference exactly.
+
+For fixed $m$ let $\mathcal Q_m$ consist of representatives of the
+tournament isomorphism types on $\{0,\ldots,m-1\}$. By
+Lemma~\ref{lem:criterion} the family of permitted compulsory arc sets is
+\[
+        \mathcal U_m=\bigcap_{T\in\mathcal Q_m}
+                    \ \bigcup_{\pi\in S_m} 2^{\pi E(T)},
+\]
+where $2^E$ denotes the power set. In addition to excluding digons,
+one must exclude all copies of the minimal oriented obstructions.
+Table~\ref{tab:census} records the finite enumeration. For $m=4$ the
+eight types, written as lists of arcs with unused vertices isolated,
+are
+\[
+\begin{array}{llll}
+ 01\,02\,03 &02\,03\,10 &02\,03\,12\,13 &03\,10\,20\\
+ 01\,12\,20 &03\,13\,20\,21 &03\,13\,23 &02\,13\,21\,30 .
+\end{array}
+\]
+The accompanying program lists the representatives through order five.
+
+\begin{table}[ht]
+\centering
+\caption{Permitted labeled arc sets and minimal forbidden oriented
+patterns. The last column counts types up to relabeling.}\label{tab:census}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$m$ & $|\mathcal Q_m|$ & $|\mathcal U_m|$ & Minimal labeled & Minimal types\\
+\midrule
+3&2&13&8&3\\
+4&4&217&64&8\\
+5&12&4\,881&1\,014&17\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The program represents $ij$ by bit $mi+j$. It forms each tournament
+orbit and intersects the families of submasks. Among the
+$3^{\binom m2}$ oriented patterns, an excluded pattern is minimal
+exactly when deleting each individual arc gives a permitted one, by
+downward closure. The least mask in each orbit represents its type.
+Independently, extending every relabeling of the listed patterns by
+all possible extra arcs reconstructs the excluded family.
+
+The proofs of Theorems~\ref{thm:four}--\ref{thm:reduction} are analytic.
+For each of the $4\,165$ labeled digraphs of orders one through four,
+the program compares the two containments in Lemma~\ref{lem:criterion}
+separately for each tournament type of the same order. These $16\,517$
+comparisons supplement the universality census. The program rejects
+$37$ negative controls of $31$ types. In particular, for $G=T=S$
+from Lemma~\ref{lem:path}, reversing the missing arcs gives $S$ itself.
+Without reversal the pattern has a sink and cannot embed in $S$,
+although both patterns fail the universality test.
+
+The program checks the robust criteria on all multiplicity
+assignments of orders four and five, follows the recursive construction
+on $385$ inputs, and tests bisections on edge-maximal subcubic
+multigraphs through order twelve. Further checks include $25\,110$
+outcomes of greedy forest growth with exact probabilities, $131\,392$
+one-vertex extensions of admissible classes and $8\,465$ vectors of
+color prohibitions in the restoration argument.
+
+\section{Concluding remarks}\label{sec:end}
+
+It remains to treat the range $k\ge3$, $5\le m<F(k)$ beyond the
+sufficient conditions above and in~\cite{CDMT}. For the digraph
+conjecture it suffices to consider $5\le m<26(2k)^{45}$. A natural
+question is whether a polynomial bound can also be obtained for
+\emph{every} counterexample. In the present proof the only
+quasipolynomial cost is the embedding of the small remainder.
+It would suffice to replace the ordered Ramsey bound for general
+acyclic $2$-degenerate digraphs by a polynomial tournament bound for
+the classes produced by Lemma~\ref{lem:admissible}.
+
+The next tile size already tests a different feature of the cut
+argument. For general $m$, maximizing $e(A,B)-2|A||B|/m$ and moving a
+nonempty proper independent set of $u$ vertices of internal degree at least
+$2a$ from a side of size $ma+r$ gives
+\[
+                 0\ge u\bigl(1-4r/m+2u/m\bigr).
+\]
+Thus $u\le2r-m/2$. For $m=4$, $r=3$, four such vertices force the tie
+used in Section~\ref{sec:cut}. For $m=5$, $r=4$, the estimate permits
+five vertices without forcing equality. Does every standard multigraph
+on $5k$ vertices of maximum degree at most $2k-1$ admit a partition
+into $k$ induced simple linear forests of order five with no spanning
+path? By Lemma~\ref{lem:path}, this is exactly the robust tiling
+question at order five.
+
+\section*{Author contributions and use of AI}
+\begingroup
+\hyphenpenalty=10000
+Peiwei Wu and Qian Peng conceived the research program, shaped the mathematical framework and proof strategy, and take responsibility for the content of the paper. An AI assistant (Antigravity) contributed to proof exploration, verification scripting, and manuscript drafting.
+\par\endgroup
+
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{.45em}
+
+\bibitem{CDKM}
+A. Czygrinow, L. DeBiasio, H.~A. Kierstead and T. Molla,
+\doi{10.1017/S0963548314000716}{An extension of the Hajnal--Szemer\'edi
+theorem to directed graphs}, \emph{Combin. Probab. Comput.}
+\textbf{24} (2015), no.~5, 754--773. Preprint \arx{1307.4803}.
+
+\bibitem{CDMT}
+A. Czygrinow, L. DeBiasio, T. Molla and A. Treglown,
+\doi{10.1017/fms.2018.2}{Tiling directed graphs with tournaments},
+\emph{Forum Math. Sigma} \textbf{6} (2018), e2, 53~pp.
+
+\bibitem{DB}
+L. DeBiasio, A shortcut to the Hajnal--Szemer\'edi theorem,
+preprint, \arx{2612.15724} (2026).
+
+\bibitem{FHW}
+J. Fox, X. He and Y. Wigderson,
+\doi{10.1007/s11856-024-2624-y}{Ramsey numbers of sparse digraphs},
+\emph{Israel J. Math.} \textbf{263} (2024), no.~1, 1--48.
+Preprint \arx{2105.02383} (2021).
+
+\bibitem{HS}
+A. Hajnal and E. Szemer\'edi,
+\href{https://old.renyi.hu/bolyai_archivum/04-2.PDF}{Proof of a
+conjecture of P. Erd\H{o}s}, in \emph{Combinatorial Theory and Its
+Applications, II} (Balatonf\"ured, 1969), Colloq. Math. Soc. J\'anos
+Bolyai \textbf{4}, North-Holland, Amsterdam, 1970, 601--623.
+
+\bibitem{HLM}
+R.-X. Hao, Y. Luo and E. M\'a\v{c}ajov\'a,
+2-quasi-bisections of subcubic graphs,
+preprint, \arx{2612.10042} (2026).
+
+\bibitem{KK}
+H.~A. Kierstead and A.~V. Kostochka,
+\doi{10.1017/S0963548307008619}{A short proof of the
+Hajnal--Szemer\'edi theorem on equitable colouring},
+\emph{Combin. Probab. Comput.} \textbf{17} (2008), no.~2, 265--270.
+
+\bibitem{KKX}
+H.~A. Kierstead, A.~V. Kostochka and Z. Xiang,
+\doi{10.1007/978-3-032-18810-6_12}{Results and problems on equitable
+coloring of graphs}, in \emph{Sum(m)it280. Surveys in Extremal
+Combinatorics and Combinatorial Geometry}, Bolyai Soc. Math. Stud.
+\textbf{32}, Springer, 2026, 231--260. Preprint \arx{2504.14711} (2025).
+
+\bibitem{MM}
+D. Mattiolo and G. Mazzuoccolo,
+\doi{10.1007/s00373-021-02275-z}{On 3-bisections in cubic and subcubic
+graphs}, \emph{Graphs Combin.} \textbf{37} (2021), no.~3, 743--746.
+
+\bibitem{NZ}
+B. Niu and X. Zhang, A proof of the equitable vertex arboricity
+conjecture, preprint, \arx{2611.40441} (2026).
+
+\bibitem{Wang}
+H. Wang, \doi{10.1007/PL00007230}{Independent directed triangles in a
+directed graph}, \emph{Graphs Combin.} \textbf{16} (2000), no.~4,
+453--462.
+
+\bibitem{ZN}
+X. Zhang and B. Niu,
+\doi{10.1007/s10878-019-00498-8}{Equitable partition of graphs into
+induced linear forests}, \emph{J. Comb. Optim.} \textbf{39} (2020),
+no.~2, 581--588.
+
+\bibitem{CFLS}
+D. Conlon, J. Fox, C. Lee and B. Sudakov,
+\doi{10.1016/j.jctb.2016.06.007}{Ordered Ramsey numbers},
+\emph{J. Combin. Theory Ser. B} \textbf{122} (2017), 353--383.
+\end{thebibliography}
+\end{document}
